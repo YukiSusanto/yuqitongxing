@@ -2,6 +2,7 @@
 import { ref, computed, nextTick, onBeforeUnmount } from 'vue'
 import { Send, Bot, User, Loader2, PlusCircle, Trash2 } from 'lucide-vue-next'
 import { streamChat, type ChatMessage } from '@/api/agentChat'
+import { snowflakeId } from '@/utils/snowflake'
 
 interface Conversation {
   id: string
@@ -25,7 +26,7 @@ onBeforeUnmount(() => {
 })
 
 function newChat() {
-  const id = crypto.randomUUID()
+  const id = snowflakeId()
   conversations.value.unshift({ id, title: '新对话', messages: [] })
   currentConvId.value = id
   inputMessage.value = ''
@@ -52,7 +53,7 @@ async function sendMessage() {
 
   let conv = currentConv.value
   if (!conv) {
-    const id = crypto.randomUUID()
+    const id = snowflakeId()
     conversations.value.unshift({ id, title: text.slice(0, 20), messages: [] })
     currentConvId.value = id
     conv = currentConv.value!
