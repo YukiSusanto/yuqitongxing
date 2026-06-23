@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowRight, Check, Sparkles, Lightbulb, Code, Rocket, Shield, Cpu, Settings, Globe, Building2, Star, Zap, Target } from 'lucide-vue-next'
+import { submitContact } from '@/api/contact'
 
 const router = useRouter()
 function goTo(path: string) { router.push(path); window.scrollTo({ top: 0 }) }
@@ -41,11 +42,16 @@ const features = [
 ]
 
 const formData = ref({ name: '', company: '', phone: '', email: '', scale: '100-500', message: '' })
-const submitStatus = ref<'idle' | 'success'>('idle')
-function submitForm() {
+const submitStatus = ref<'idle' | 'success' | 'error'>('idle')
+async function submitForm() {
   if (formData.value.name && formData.value.company && formData.value.phone) {
-    submitStatus.value = 'success'
-    setTimeout(() => { submitStatus.value = 'idle' }, 3000)
+    try {
+      await submitContact(formData.value)
+      submitStatus.value = 'success'
+      setTimeout(() => { submitStatus.value = 'idle' }, 3000)
+    } catch {
+      submitStatus.value = 'error'
+    }
   }
 }
 </script>

@@ -19,7 +19,7 @@ const userInitial = computed(() => authStore.user?.username?.charAt(0).toUpperCa
 
 async function handleLogout() {
   await authStore.logout()
-  router.push('/login')
+  router.push('/')
 }
 </script>
 
@@ -48,6 +48,8 @@ async function handleLogout() {
 
         <div v-show="showUserMenu"
           class="absolute right-0 mt-2 w-48 glass rounded-xl shadow-lg border border-white/[0.06] py-1 z-50">
+          <button v-if="authStore.user?.role === 'admin'" @click="router.push('/admin/users'); showUserMenu = false"
+            class="w-full text-left px-4 py-2 text-[13px] text-amber-400 hover:text-amber-300 hover:bg-white/[0.04] transition-colors">管理后台</button>
           <button @click="router.push('/profile'); showUserMenu = false"
             class="w-full text-left px-4 py-2 text-[13px] text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors">个人资料</button>
           <button @click="router.push('/settings'); showUserMenu = false"

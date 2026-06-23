@@ -69,6 +69,18 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, layout: 'app', title: 'AI对话 - 与企同行' }
   },
   {
+    path: '/admin/users',
+    name: 'AdminUsers',
+    component: () => import('@/views/AdminUsersPage.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true, layout: 'admin', title: '用户管理 - 企飞AI' }
+  },
+  {
+    path: '/admin/contacts',
+    name: 'AdminContacts',
+    component: () => import('@/views/AdminContactsPage.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true, layout: 'admin', title: '咨询管理 - 企飞AI' }
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('@/views/NotFoundPage.vue'),
@@ -111,13 +123,26 @@ router.beforeEach((to, from, next) => {
       next({ name: 'Login', replace: true })
       return
     }
+    // 需要管理员角色
+    if (to.meta?.requiresAdmin) {
+      const userStr = localStorage.getItem('user')
+      if (userStr) {
+        try {
+          const user = JSON.parse(userStr)
+          if (user.role !== 'admin') {
+            next({ path: '/', replace: true })
+            return
+          }
+        } catch { /* ignore */ }
+      }
+    }
   }
 
   // 已登录用户访问登录页，重定向到首页
   if (to.name === 'Login') {
     const token = localStorage.getItem('token')
     if (token) {
-      next({ path: '/home', replace: true })
+      next({ path: '/', replace: true })
       return
     }
   }

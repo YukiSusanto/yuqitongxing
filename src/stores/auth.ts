@@ -11,6 +11,12 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isLoggedIn = computed(() => !!token.value && !!user.value)
 
+  // 初始化时从 localStorage 恢复 user
+  const userStr = localStorage.getItem('user')
+  if (userStr) {
+    try { user.value = JSON.parse(userStr) } catch { /* ignore */ }
+  }
+
   async function login(username: string, password: string, rememberMe = false) {
     loading.value = true
     error.value = null
@@ -20,6 +26,7 @@ export const useAuthStore = defineStore('auth', () => {
       token.value = response.data.token
       user.value = response.data.user
       localStorage.setItem('token', token.value)
+      localStorage.setItem('user', JSON.stringify(response.data.user))
       
       return response
     } catch (err: any) {
@@ -37,6 +44,7 @@ export const useAuthStore = defineStore('auth', () => {
       token.value = null
       user.value = null
       localStorage.removeItem('token')
+      localStorage.removeItem('user')
     }
   }
 
@@ -46,6 +54,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await getUserInfoApi()
       user.value = response.data
+      localStorage.setItem('user', JSON.stringify(response.data))
     } catch {
       token.value = null
       localStorage.removeItem('token')

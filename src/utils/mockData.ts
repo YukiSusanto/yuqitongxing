@@ -4,14 +4,14 @@ const mockUsers: Record<string, User> = {
   admin: {
     id: 1,
     username: 'admin',
-    email: 'admin@yuqitongxing.com',
+    email: 'admin@qifei.ai',
     role: 'admin',
     createdAt: '2024-01-01T00:00:00Z'
   },
   user: {
     id: 2,
     username: 'user',
-    email: 'user@yuqitongxing.com',
+    email: 'user@qifei.ai',
     role: 'user',
     createdAt: '2024-02-01T00:00:00Z'
   },

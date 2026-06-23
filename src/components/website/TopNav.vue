@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { Menu, X, LogIn, LayoutDashboard } from 'lucide-vue-next'
+import { Menu, X, LogIn, LayoutDashboard, LogOut } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
@@ -10,8 +10,16 @@ const authStore = useAuthStore()
 
 const isScrolled = ref(false)
 const isMobileOpen = ref(false)
+const showUserMenu = ref(false)
 
 const isLoggedIn = computed(() => authStore.isLoggedIn)
+
+const userInitial = computed(() => authStore.user?.username?.charAt(0).toUpperCase() || 'U')
+
+async function handleLogout() {
+  await authStore.logout()
+  router.push('/')
+}
 
 const navItems = [
   { name: '首页', path: '/' },
@@ -83,15 +91,28 @@ onUnmounted(() => {
 
       <!-- CTA -->
       <div class="hidden md:flex items-center gap-3">
-        <!-- 已登录：进入工作台 -->
-        <button
-          v-if="isLoggedIn"
-          @click="navigate('/home')"
-          class="inline-flex items-center gap-2 px-5 py-2.5 bg-accent-500 hover:bg-accent-600 text-white text-[13px] font-semibold rounded-full shadow-button transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_6px_28px_rgba(59,130,246,0.35)]"
-        >
-          <LayoutDashboard class="w-4 h-4" />
-          进入工作台
-        </button>
+        <template v-if="isLoggedIn">
+          <div class="relative">
+            <button @click.stop="showUserMenu = !showUserMenu" class="flex items-center gap-2 rounded-full transition-opacity hover:opacity-80">
+              <div class="w-[30px] h-[30px] rounded-full bg-accent-500/20 flex items-center justify-center text-white text-xs font-medium ring-1 ring-accent-500/20">
+                {{ userInitial }}
+              </div>
+            </button>
+
+            <div v-show="showUserMenu" @click.stop
+              class="absolute right-0 mt-2 w-44 glass rounded-xl shadow-lg border border-white/[0.06] py-1 z-50">
+              <button v-if="authStore.user?.role === 'admin'" @click="navigate('/admin/users'); showUserMenu = false"
+                class="w-full text-left px-4 py-2 text-[13px] text-amber-400 hover:text-amber-300 hover:bg-white/[0.04] transition-colors">管理后台</button>
+              <button @click="navigate('/profile'); showUserMenu = false"
+                class="w-full text-left px-4 py-2 text-[13px] text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors">个人资料</button>
+              <button @click="navigate('/settings'); showUserMenu = false"
+                class="w-full text-left px-4 py-2 text-[13px] text-slate-300 hover:text-white hover:bg-white/[0.04] transition-colors">设置</button>
+              <div class="border-t border-white/[0.04] my-1" />
+              <button @click="handleLogout"
+                class="w-full text-left px-4 py-2 text-[13px] text-red-400 hover:text-red-300 hover:bg-white/[0.04] transition-colors">退出登录</button>
+            </div>
+          </div>
+        </template>
 
         <template v-else>
           <button

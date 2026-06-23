@@ -25,14 +25,14 @@ function saveSettings() { /* TODO: API */ }
       <Card class="!border-0 !bg-ink-800/40 rounded-2xl p-10">
         <h2 class="text-xl font-semibold text-white mb-10">通知</h2>
         <div class="divide-y divide-white/[0.04]">
-          <div class="flex items-center justify-between py-5 first:pt-0 last:pb-0">
+          <div class="flex items-center justify-between py-5 first:pt-0 last:pb-0 gap-4">
             <div>
               <p class="text-base text-white">邮件通知</p>
               <p class="text-sm text-slate-500 mt-1">接收重要更新和消息</p>
             </div>
             <ToggleSwitch v-model="settings.notifications.email" />
           </div>
-          <div class="flex items-center justify-between py-5 first:pt-0 last:pb-0">
+          <div class="flex items-center justify-between py-5 first:pt-0 last:pb-0 gap-4">
             <div>
               <p class="text-base text-white">推送通知</p>
               <p class="text-sm text-slate-500 mt-1">浏览器推送即时通知</p>

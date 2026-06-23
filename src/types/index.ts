@@ -8,6 +8,8 @@ export interface User {
   updatedAt?: string
 }
 
+export type UserInfo = User
+
 export interface LoginRequest {
   username: string
   password: string
