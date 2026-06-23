@@ -17,7 +17,7 @@ onMounted(() => {
 onUnmounted(() => observer?.disconnect())
 
 function iconBg(c: string) {
-  return c === 'accent' ? 'bg-accent-500/10 text-accent-400' : c === 'amber' ? 'bg-amber-500/10 text-amber-400' : c === 'emerald' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-purple-500/10 text-purple-400'
+  return c === 'accent' ? 'bg-accent-500/10 text-accent-400' : c === 'amber' ? 'bg-accent-500/10 text-accent-400' : c === 'emerald' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-purple-500/10 text-purple-400'
 }
 
 const steps = [
@@ -60,17 +60,11 @@ async function submitForm() {
   <div class="bg-ink-900">
     <!-- ══════ Hero ══════ -->
     <section class="relative pt-44 pb-32 overflow-hidden">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent-500/5 rounded-full blur-[160px]" />
-      <div class="absolute bottom-0 right-0 w-[400px] h-[400px] bg-amber-500/5 rounded-full blur-[120px]" />
       <div class="max-w-[1280px] mx-auto px-6 lg:px-10 relative z-10">
         <div class="grid lg:grid-cols-2 gap-12 items-center">
           <div>
-            <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/[0.03] border border-white/[0.06] rounded-full mb-8 reveal">
-              <Sparkles class="w-4 h-4 text-accent-400" />
-              <span class="text-[13px] text-slate-300">企业定制</span>
-            </span>
             <h1 class="text-[40px] md:text-[56px] font-bold text-white mb-6 tracking-tight reveal" style="transition-delay: 0.1s">
-              为你的业务<br/><span class="text-amber-400">打造专属AI员工</span>
+              为你的业务<br/><span class="text-accent-400">打造专属AI员工</span>
             </h1>
             <p class="text-lg text-slate-400 max-w-xl mb-8 reveal" style="transition-delay: 0.2s">
               为不同规模企业提供深度定制化AI解决方案。从需求调研到持续陪跑，为您的业务量身打造最适合的AI员工。
@@ -144,7 +138,7 @@ async function submitForm() {
     <section class="py-32">
       <div class="max-w-[1280px] mx-auto px-6 lg:px-10">
         <div class="text-center mb-16 reveal">
-          <span class="inline-block px-3 py-1 bg-amber-500/10 text-amber-300 text-xs font-medium rounded-full mb-4">核心优势</span>
+          <span class="inline-block px-3 py-1 bg-accent-500/10 text-accent-300 text-xs font-medium rounded-full mb-4">核心优势</span>
           <h2 class="text-h3 text-white mb-4">企业定制四大核心特点</h2>
         </div>
         <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -209,7 +203,7 @@ async function submitForm() {
               <h3 class="text-xl font-bold text-white mb-2">{{ scale.title }}</h3>
               <p class="text-xs text-slate-400 mb-6">{{ scale.desc }}</p>
               <div class="text-xs text-slate-500 mb-1">参考预算</div>
-              <div class="text-2xl font-bold text-amber-400 mb-6">{{ scale.price }}</div>
+              <div class="text-2xl font-bold text-accent-400 mb-6">{{ scale.price }}</div>
               <ul class="space-y-3 mb-8">
                 <li v-for="item in scale.items" :key="item" class="flex items-center gap-3 text-[13px] text-slate-400">
                   <Check class="w-4 h-4 text-emerald-400 flex-shrink-0" />{{ item }}
@@ -229,7 +223,7 @@ async function submitForm() {
     <section id="contact-form" class="py-24">
       <div class="max-w-2xl mx-auto px-6 lg:px-10">
         <div class="text-center mb-12 reveal">
-          <span class="inline-block px-3 py-1 bg-amber-500/10 text-amber-300 text-xs font-medium rounded-full mb-4">立即行动</span>
+          <span class="inline-block px-3 py-1 bg-accent-500/10 text-accent-300 text-xs font-medium rounded-full mb-4">立即行动</span>
           <h2 class="text-h3 text-white mb-4">告诉我们您的需求</h2>
           <p class="text-slate-400">我们的企业顾问将在24小时内与您沟通</p>
         </div>
@@ -243,17 +237,17 @@ async function submitForm() {
           </div>
           <form v-else class="grid md:grid-cols-2 gap-5" @submit.prevent="submitForm">
             <div>
-              <label class="block text-xs text-slate-500 mb-2 uppercase tracking-wider">姓名 <span class="text-amber-400">*</span></label>
+              <label class="block text-xs text-slate-500 mb-2 uppercase tracking-wider">姓名 <span class="text-accent-400">*</span></label>
               <input v-model="formData.name" type="text" placeholder="请输入姓名"
                 class="w-full px-4 py-3 bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm outline-none focus:border-accent-500/30 placeholder:text-slate-600 transition-all duration-300" required />
             </div>
             <div>
-              <label class="block text-xs text-slate-500 mb-2 uppercase tracking-wider">公司 <span class="text-amber-400">*</span></label>
+              <label class="block text-xs text-slate-500 mb-2 uppercase tracking-wider">公司 <span class="text-accent-400">*</span></label>
               <input v-model="formData.company" type="text" placeholder="请输入公司名称"
                 class="w-full px-4 py-3 bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm outline-none focus:border-accent-500/30 placeholder:text-slate-600 transition-all duration-300" required />
             </div>
             <div>
-              <label class="block text-xs text-slate-500 mb-2 uppercase tracking-wider">手机 <span class="text-amber-400">*</span></label>
+              <label class="block text-xs text-slate-500 mb-2 uppercase tracking-wider">手机 <span class="text-accent-400">*</span></label>
               <input v-model="formData.phone" type="tel" placeholder="请输入手机号"
                 class="w-full px-4 py-3 bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm outline-none focus:border-accent-500/30 placeholder:text-slate-600 transition-all duration-300" required />
             </div>

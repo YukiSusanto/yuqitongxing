@@ -61,7 +61,7 @@ const filteredAgents = computed(() => agents.filter(a => {
 const catNameMap: Record<string, string> = { legal: '法务', finance: '财务', hr: '人事', marketing: '营销', sales: '销售', ops: '运营' }
 
 function iconBg(c: string) {
-  return c === 'accent' ? 'bg-accent-500/10 text-accent-400' : c === 'amber' ? 'bg-amber-500/10 text-amber-400' : c === 'emerald' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-purple-500/10 text-purple-400'
+  return c === 'accent' ? 'bg-accent-500/10 text-accent-400' : c === 'amber' ? 'bg-amber-500/10 text-accent-400' : c === 'emerald' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-purple-500/10 text-purple-400'
 }
 function badgeBg(c: string) {
   return c === 'accent' ? 'bg-accent-500/10 text-accent-300' : c === 'amber' ? 'bg-amber-500/10 text-amber-300' : c === 'emerald' ? 'bg-emerald-500/10 text-emerald-300' : 'bg-purple-500/10 text-purple-300'
@@ -72,14 +72,8 @@ function badgeBg(c: string) {
   <div class="bg-ink-900">
     <!-- ══════ Hero ══════ -->
     <section class="relative pt-44 pb-32 overflow-hidden">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent-500/5 rounded-full blur-[160px]" />
-      <div class="absolute bottom-0 right-0 w-[400px] h-[400px] bg-amber-500/5 rounded-full blur-[120px]" />
       <div class="max-w-[1280px] mx-auto px-6 lg:px-10 relative z-10 text-center">
-        <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/[0.03] border border-white/[0.06] rounded-full mb-8 backdrop-blur-sm reveal">
-          <Sparkles class="w-4 h-4 text-accent-400" />
-          <span class="text-[13px] text-slate-300">AI数字员工 · 即开即用</span>
-        </span>
-        <h1 class="text-[48px] md:text-[56px] font-bold text-white mb-6 tracking-tight reveal" style="transition-delay: 0.1s">AI<span class="text-amber-400">智能体</span>超市</h1>
+        <h1 class="text-[48px] md:text-[56px] font-bold text-white mb-6 tracking-tight reveal" style="transition-delay: 0.1s">AI<span class="text-accent-400">智能体</span>超市</h1>
         <p class="text-lg text-slate-400 max-w-2xl mx-auto mb-12 reveal" style="transition-delay: 0.2s">50+ 精选AI数字员工，覆盖财务、法务、人事、营销、销售、运营等核心岗位 · 按次付费或订阅使用</p>
 
         <!-- 搜索 -->
@@ -92,7 +86,7 @@ function badgeBg(c: string) {
         <!-- 统计 -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto reveal" style="transition-delay: 0.4s">
           <div v-for="(s, i) in [{ v: '50+', l: '可用智能体' }, { v: '85万+', l: '累计调用次数' }, { v: '98%', l: '平均准确率' }, { v: '3000+', l: '企业用户' }]" :key="i" class="text-center">
-            <div class="text-2xl md:text-3xl font-bold text-amber-400">{{ s.v }}</div>
+            <div class="text-2xl md:text-3xl font-bold text-accent-400">{{ s.v }}</div>
             <div class="text-xs text-slate-400 mt-2">{{ s.l }}</div>
           </div>
         </div>
@@ -127,7 +121,7 @@ function badgeBg(c: string) {
             <p class="text-[13px] text-slate-400 leading-relaxed mb-4 line-clamp-2 min-h-[40px]">{{ agent.desc }}</p>
             <div class="flex items-center justify-between pt-4 border-t border-white/[0.04]">
               <div>
-                <div class="text-sm font-bold text-amber-400">{{ agent.price.payPerUse }}</div>
+                <div class="text-sm font-bold text-accent-400">{{ agent.price.payPerUse }}</div>
                 <div class="text-[11px] text-slate-600">或 {{ agent.price.subscription }}</div>
               </div>
               <span class="text-[13px] font-medium text-accent-400 group-hover:gap-3 transition-all flex items-center gap-1">详情 <ArrowRight class="w-3 h-3" /></span>
@@ -188,7 +182,7 @@ function badgeBg(c: string) {
             <div class="grid grid-cols-2 gap-4">
               <div class="bg-ink-800/50 rounded-xl p-5 border border-white/[0.04]">
                 <div class="text-xs text-slate-500 mb-1">按次付费</div>
-                <div class="text-xl font-bold text-amber-400 mb-2">{{ selectedAgent.price.payPerUse }}</div>
+                <div class="text-xl font-bold text-accent-400 mb-2">{{ selectedAgent.price.payPerUse }}</div>
                 <div class="text-[11px] text-slate-500">适合偶尔使用</div>
               </div>
               <div class="bg-ink-800/50 rounded-xl p-5 border border-accent-500/30 relative">

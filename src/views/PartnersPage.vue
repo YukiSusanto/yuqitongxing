@@ -16,7 +16,7 @@ onMounted(() => {
 onUnmounted(() => observer?.disconnect())
 
 function iconBg(c: string) {
-  return c === 'accent' ? 'bg-accent-500/10 text-accent-400' : c === 'amber' ? 'bg-amber-500/10 text-amber-400' : c === 'emerald' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-purple-500/10 text-purple-400'
+  return c === 'accent' ? 'bg-accent-500/10 text-accent-400' : c === 'amber' ? 'bg-amber-500/10 text-accent-400' : c === 'emerald' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-purple-500/10 text-purple-400'
 }
 
 const formData = ref({ name: '', phone: '', email: '', company: '', city: '', type: 'L1', message: '' })
@@ -33,24 +33,18 @@ function submitForm() {
   <div class="bg-ink-900">
     <!-- ══════ Hero ══════ -->
     <section class="relative pt-44 pb-32 overflow-hidden">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-accent-500/5 rounded-full blur-[160px]" />
-      <div class="absolute bottom-0 right-0 w-[400px] h-[400px] bg-amber-500/5 rounded-full blur-[120px]" />
       <div class="max-w-[1280px] mx-auto px-6 lg:px-10 relative z-10">
         <div class="grid lg:grid-cols-2 gap-12 items-center">
           <div>
-            <span class="inline-flex items-center gap-2 px-4 py-2 bg-white/[0.03] border border-white/[0.06] rounded-full mb-8 reveal">
-              <Handshake class="w-4 h-4 text-amber-400" />
-              <span class="text-[13px] text-slate-300">合伙人计划</span>
-            </span>
             <h1 class="text-[40px] md:text-[56px] font-bold text-white mb-6 tracking-tight reveal" style="transition-delay: 0.1s">
-              与企同行<br/><span class="text-amber-400">共创AI时代</span>
+              与企同行<br/><span class="text-accent-400">共创AI时代</span>
             </h1>
             <p class="text-lg text-slate-400 max-w-xl mb-8 reveal" style="transition-delay: 0.2s">
               加入合伙人计划，共享AI数字员工的万亿市场红利。我们提供产品、技术、品牌、市场全方位支持。
             </p>
             <div class="flex flex-col sm:flex-row gap-4 reveal" style="transition-delay: 0.3s">
               <a href="#apply-form"
-                class="inline-flex items-center gap-2 px-8 py-4 bg-amber-500 hover:bg-amber-600 text-ink-900 rounded-full font-bold text-[16px] shadow-button-amber transition-all duration-500 hover:-translate-y-0.5">
+                class="inline-flex items-center gap-2 px-8 py-4 bg-accent-500 hover:bg-accent-600 text-white rounded-full font-semibold text-[16px] shadow-button transition-all duration-500 hover:-translate-y-0.5">
                 立即申请 <ArrowRight class="w-5 h-5" />
               </a>
             </div>
@@ -58,7 +52,7 @@ function submitForm() {
           <div class="grid grid-cols-2 gap-4 reveal" style="transition-delay: 0.4s">
             <div v-for="(s, i) in [{ v: '3000+', l: '企业客户' }, { v: '50+', l: '智能体产品' }, { v: '90%', l: '最高分成' }, { v: '100+', l: '合伙人城市' }]" :key="i"
               class="glass rounded-xl p-6">
-              <div class="text-2xl md:text-3xl font-bold text-amber-400 mb-1">{{ s.v }}</div>
+              <div class="text-2xl md:text-3xl font-bold text-accent-400 mb-1">{{ s.v }}</div>
               <div class="text-xs text-slate-400">{{ s.l }}</div>
             </div>
           </div>
@@ -102,7 +96,7 @@ function submitForm() {
         <div class="grid lg:grid-cols-3 gap-6">
           <div v-for="(pt, idx) in [
             { level: 'L1', title: '区域合伙人', desc: '城市/区域代理', price: '¥30,000 起', features: ['区域独家代理权', '销售分成70%', '品牌与市场支持', '专属客户经理'], commission: '70%', color: 'accent' },
-            { level: 'L2', title: '行业合伙人', desc: '垂直行业深度合作', price: '¥100,000 起', features: ['行业独家代理权', '销售分成80%', '定制行业智能体', '联合品牌营销', '优先产品体验'], commission: '80%', color: 'amber', featured: true },
+            { level: 'L2', title: '行业合伙人', desc: '垂直行业深度合作', price: '¥100,000 起', features: ['行业独家代理权', '销售分成80%', '定制行业智能体', '联合品牌营销', '优先产品体验'], commission: '80%', color: 'accent', featured: true },
             { level: 'L3', title: '企业合伙人', desc: '战略级深度合作', price: '面议', features: ['全国/全球战略合作', '销售分成最高90%', '联合研发智能体', '董事会级资源对接'], commission: '90%', color: 'purple' },
           ]" :key="pt.level"
             class="relative"
@@ -114,13 +108,13 @@ function submitForm() {
                 <div :class="['w-12 h-12 rounded-xl flex items-center justify-center', iconBg(pt.color)]">
                   <component :is="pt.level === 'L1' ? MapPin : pt.level === 'L2' ? Building : Briefcase" class="w-6 h-6" />
                 </div>
-                <span class="text-xs font-bold px-3 py-1 rounded-full glass text-accent-400">{{ pt.level }}</span>
+                <span :class="pt.level === 'L1' ? 'text-xs font-bold px-3 py-1 rounded-full bg-accent-500/10 text-accent-300' : pt.level === 'L2' ? 'text-xs font-bold px-3 py-1 rounded-full bg-accent-500/20 text-accent-400' : 'text-xs font-bold px-3 py-1 rounded-full bg-accent-500/30 text-accent-500' ">{{ pt.level }}</span>
               </div>
               <h3 class="text-2xl font-bold text-white mb-1">{{ pt.title }}</h3>
               <p class="text-xs text-slate-500 mb-6">{{ pt.desc }}</p>
               <div class="mb-6 pb-6 border-b border-white/[0.04]">
                 <div class="text-xs text-slate-500 mb-1">合作门槛</div>
-                <div class="text-2xl font-bold text-amber-400">{{ pt.price }}</div>
+                <div class="text-2xl font-bold text-accent-400">{{ pt.price }}</div>
               </div>
               <div class="mb-6 pb-6 border-b border-white/[0.04]">
                 <div class="text-xs text-slate-500 mb-1">销售分成</div>
@@ -182,12 +176,12 @@ function submitForm() {
           </div>
           <form v-else class="grid md:grid-cols-2 gap-5" @submit.prevent="submitForm">
             <div>
-              <label class="block text-xs text-slate-500 mb-2 uppercase tracking-wider">姓名 <span class="text-amber-400">*</span></label>
+              <label class="block text-xs text-slate-500 mb-2 uppercase tracking-wider">姓名 <span class="text-accent-400">*</span></label>
               <input v-model="formData.name" type="text" placeholder="请输入姓名"
                 class="w-full px-4 py-3 bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm outline-none focus:border-accent-500/30 placeholder:text-slate-600 transition-all duration-300" required />
             </div>
             <div>
-              <label class="block text-xs text-slate-500 mb-2 uppercase tracking-wider">手机 <span class="text-amber-400">*</span></label>
+              <label class="block text-xs text-slate-500 mb-2 uppercase tracking-wider">手机 <span class="text-accent-400">*</span></label>
               <input v-model="formData.phone" type="tel" placeholder="请输入手机号"
                 class="w-full px-4 py-3 bg-white/[0.03] border border-white/[0.06] rounded-xl text-white text-sm outline-none focus:border-accent-500/30 placeholder:text-slate-600 transition-all duration-300" required />
             </div>
@@ -222,7 +216,7 @@ function submitForm() {
             </div>
             <div class="md:col-span-2">
               <button type="submit"
-                class="w-full py-4 bg-amber-500 hover:bg-amber-600 text-ink-900 rounded-full font-bold text-[16px] shadow-button-amber transition-all duration-500 hover:-translate-y-0.5">
+                class="w-full py-4 bg-accent-500 hover:bg-accent-600 text-white rounded-full font-semibold text-[16px] shadow-button transition-all duration-500 hover:-translate-y-0.5">
                 提交申请 <ArrowRight class="w-5 h-5 inline ml-2" />
               </button>
             </div>

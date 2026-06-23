@@ -20,19 +20,19 @@ export default {
           100: '#7a8db0',
           50: '#a5b4cc',
         },
-        // 科技蓝强调色
+        // 海蓝强调色
         accent: {
-          DEFAULT: '#3b82f6',
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
+          DEFAULT: '#0099FF',
+          50: '#e6f7ff',
+          100: '#b3e5ff',
+          200: '#80d4ff',
+          300: '#4dc3ff',
+          400: '#1ab2ff',
+          500: '#0099FF',
+          600: '#007acc',
+          700: '#005c99',
+          800: '#003d66',
+          900: '#001f33',
         },
         // 暖色 CTA
         amber: {
@@ -109,8 +109,8 @@ export default {
         sans: ['Inter', 'SF Pro Display', 'PingFang SC', 'Source Han Sans CN', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
       },
       animation: {
-        'fade-up': 'fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'fade-in': 'fadeIn 0.6s ease-out forwards',
+        'fade-up': 'fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'fade-in': 'fadeIn 0.4s ease-out forwards',
         'glow-pulse': 'glowPulse 4s ease-in-out infinite',
         'float': 'float 20s ease-in-out infinite',
       },
