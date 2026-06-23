@@ -6,7 +6,8 @@ AI数字员工大市场 — 前端（Vue 3）+ 后端（Spring Boot）
 
 - 每次改动前，先规划方案并保存到 `_plans/` 目录，命名格式：`_plans/YYYY-MM-DD-简要描述.md`
 - 方案文档包含：Context（背景）、改动清单（文件 + 内容）、实施顺序、验证方式
-- 实施完成后在 CLAUDE.md 变更记录追加条目
+- 实施完成后再相应的 CLAUDE.md(前端)/changelogs(后端) 追加变更记录
+- 后端文档在 `yuqi-backend/` 下独立维护
 
 ## 前端
 
@@ -38,42 +39,9 @@ src/
 
 ## 后端
 
-路径：`yuqi-backend/`
+路径：`yuqi-backend/` — 独立文档见 `yuqi-backend/CLAUDE.md`
 
-### 技术栈
-
-- Spring Boot 3.3.5 / Java 21
-- Spring AI 1.0.0-M4（DashScope OpenAI 兼容模式）
-- MyBatis-Plus 3.5.8 / MySQL
-- Redis（Spring Data Redis）
-- JWT (jjwt 0.12.6)
-- Lombok
-- WebFlux (WebClient SSE)
-
-### 目录结构
-
-```
-yuqi-backend/src/main/java/com/yuqitongxing/
-├── common/           # 通用类（Result, BusinessException, GlobalExceptionHandler）
-├── config/           # 配置类（RedisConfig, DashScopeAppProperties）
-├── controller/       # 控制器
-├── dto/              # 数据传输对象
-├── entity/           # 数据库实体
-├── mapper/           # MyBatis-Plus Mapper
-├── security/         # JWT / AuthInterceptor / WebMvcConfig
-└── service/          # 业务逻辑
-    └── impl/
-```
-
-### 配置文件
-
-| 文件 | 用途 | 是否提交 |
-|---|---|---|
-| `application.yml` | 公共配置（端口、MyBatis-Plus、日志） | ✅ |
-| `application-local.yml` | 本地开发（DB、Redis、DashScope、JWT） | ❌ .gitignore |
-| `application-prod.yml` | 生产环境（全部走环境变量） | ✅ |
-
-启动：
+### 启动
 
 ```bash
 # 开发（默认自动加载 local）
@@ -87,23 +55,20 @@ java -jar yuqi-backend.jar --spring.profiles.active=prod
 
 | 方法 | 路径 | 说明 | 状态 |
 |---|---|---|---|
-| POST | `/api/auth/login` | 登录 | 后端有，前端 Mock |
-| GET | `/api/auth/userinfo` | 用户信息 | 后端有，前端 Mock |
+| POST | `/api/auth/login` | 登录 | ✅ 已对接 |
+| GET | `/api/auth/userinfo` | 用户信息 | ✅ 已对接 |
 | POST | `/api/dashscope/chat/stream` | 百炼 Agent 对话（SSE） | ✅ 已对接 |
 | POST | `/api/agents/{id}/chat` | 智能体对话（SSE） | 后端有，前端未对接 |
 | GET | `/api/agents/{id}/history` | 对话历史 | 后端有，前端未对接 |
 | GET | `/api/agents/list` | 智能体列表 | 后端有，前端硬编码 |
 | GET | `/api/agents/detail/{id}` | 智能体详情 | 后端有，前端未对接 |
-
-### 环境变量
-
-```
-DASHSCOPE_API_KEY       # 百炼 API Key
-DASHSCOPE_APP_ID        # 百炼应用 App ID
-DB_PASSWORD             # MySQL 密码
-REDIS_PASSWORD          # Redis 密码（可选）
-JWT_SECRET              # JWT 签名密钥
-```
+| GET | `/api/admin/users` | 管理端-用户列表 | ✅ 已对接 |
+| POST | `/api/admin/users` | 管理端-创建用户 | ✅ 已对接 |
+| PUT | `/api/admin/users/{id}` | 管理端-编辑用户 | ✅ 已对接 |
+| DELETE | `/api/admin/users/{id}` | 管理端-删除用户 | ✅ 已对接 |
+| GET | `/api/admin/contacts` | 管理端-咨询列表 | ✅ 已对接 |
+| DELETE | `/api/admin/contacts/{id}` | 管理端-删除咨询 | ✅ 已对接 |
+| POST | `/api/contact/submit` | 提交咨询（公开） | ✅ 已对接 |
 
 ## 测试账号（Mock）
 

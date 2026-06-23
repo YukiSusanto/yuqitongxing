@@ -29,7 +29,7 @@ function goHome() { router.push('/') }
       </div>
 
       <Card class="!border-0 !bg-ink-800/40 rounded-2xl p-8">
-        <LoginForm :loading="authStore.loading" :error="authStore.error" @login="handleLogin" />
+        <LoginForm :loading="authStore.loading" :error="authStore.error ?? undefined" @login="handleLogin" />
       </Card>
     </div>
   </div>
