@@ -16,5 +16,6 @@ export async function getUserInfoApi(): Promise<UserInfoResponse> {
 }
 
 export async function logoutApi(): Promise<LogoutResponse> {
-  return { success: true, message: '退出成功' }
+  const res = await request.post<LogoutResponse>('/auth/logout')
+  return res.data
 }

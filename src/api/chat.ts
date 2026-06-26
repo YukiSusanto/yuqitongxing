@@ -63,9 +63,6 @@ export function streamChat(
 ): { close: () => void } {
   const token = localStorage.getItem('token') || ''
 
-  // SSE 使用 fetch，不走 axios（axios 不支持流式）
-  const params = new URLSearchParams()
-  // conversation_id 已在路径中，body 通过 POST body 传
   const url = `${import.meta.env.VITE_API_BASE_URL || '/api'}/chat/conversations/${conversationId}/messages`
 
   let aborted = false

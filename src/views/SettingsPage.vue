@@ -7,10 +7,14 @@ import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 const settings = ref({
   notifications: { email: true, push: false },
 })
-const originalSettings = JSON.parse(JSON.stringify(settings.value))
+const saved = ref(false)
 
-function resetToDefault() { settings.value = JSON.parse(JSON.stringify(originalSettings)) }
-function saveSettings() { /* TODO: API */ }
+function resetToDefault() { settings.value = { notifications: { email: true, push: false } }; saved.value = false }
+function saveSettings() {
+  // TODO: API — 当前仅保存到本地状态
+  saved.value = true
+  setTimeout(() => { saved.value = false }, 2500)
+}
 </script>
 
 <template>
@@ -65,7 +69,7 @@ function saveSettings() { /* TODO: API */ }
 
       <div class="flex justify-end gap-3 pt-6">
         <Button variant="secondary" @click="resetToDefault" class="!rounded-full !px-6">重置</Button>
-        <Button variant="primary" @click="saveSettings" class="!rounded-full !px-6">保存</Button>
+        <Button variant="primary" @click="saveSettings" class="!rounded-full !px-6" :loading="saved">{{ saved ? '已保存' : '保存' }}</Button>
       </div>
     </div>
   </div>

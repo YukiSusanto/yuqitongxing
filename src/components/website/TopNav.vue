@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { Menu, X, LogIn, LayoutDashboard, LogOut } from 'lucide-vue-next'
+import { Menu, X, LogIn, LayoutDashboard } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
@@ -11,6 +11,13 @@ const authStore = useAuthStore()
 const isScrolled = ref(false)
 const isMobileOpen = ref(false)
 const showUserMenu = ref(false)
+const userMenuRef = ref<HTMLElement | null>(null)
+
+function closeUserMenu(e: MouseEvent) {
+  if (userMenuRef.value && !userMenuRef.value.contains(e.target as Node)) {
+    showUserMenu.value = false
+  }
+}
 
 const isLoggedIn = computed(() => authStore.isLoggedIn)
 
@@ -40,11 +47,13 @@ watch(() => route.path, () => { isMobileOpen.value = false })
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
+  document.addEventListener('click', closeUserMenu)
   handleScroll()
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  document.removeEventListener('click', closeUserMenu)
 })
 </script>
 
@@ -92,7 +101,7 @@ onUnmounted(() => {
       <!-- CTA -->
       <div class="hidden md:flex items-center gap-3">
         <template v-if="isLoggedIn">
-          <div class="relative">
+          <div ref="userMenuRef" class="relative">
             <button @click.stop="showUserMenu = !showUserMenu" class="flex items-center gap-2 rounded-full transition-opacity hover:opacity-80">
               <div class="w-[30px] h-[30px] rounded-full bg-accent-500/20 flex items-center justify-center text-white text-xs font-medium ring-1 ring-accent-500/20">
                 {{ userInitial }}

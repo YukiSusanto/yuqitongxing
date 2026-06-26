@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import WebsiteLayout from '@/components/website/WebsiteLayout.vue'
+import ChatLayout from '@/components/website/ChatLayout.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 
@@ -17,6 +18,9 @@ const layout = computed(() => {
     <WebsiteLayout v-if="layout === 'website'">
       <RouterView />
     </WebsiteLayout>
+    <ChatLayout v-else-if="layout === 'chat'">
+      <RouterView />
+    </ChatLayout>
     <AppLayout v-else-if="layout === 'app'">
       <RouterView />
     </AppLayout>

@@ -70,13 +70,15 @@ java -jar yuqi-backend.jar --spring.profiles.active=prod
 | DELETE | `/api/admin/contacts/{id}` | 管理端-删除咨询 | ✅ 已对接 |
 | POST | `/api/contact/submit` | 提交咨询（公开） | ✅ 已对接 |
 
-## 测试账号（Mock）
+## 测试账号
 
-| 用户名 | 密码 | 角色 |
+> ⚠️ 以下账号仅供本地开发环境使用，生产密码由运维配置。
+
+| 用户名 | 角色 | 用途 |
 |---|---|---|
-| `admin` | `admin123` | admin |
-| `user` | `user123` | user |
-| `nxy100` | `nxy100` | admin |
+| `admin` | admin | 管理后台测试 |
+| `user` | user | 普通用户测试 |
+| `nxy100` | admin | 开发用管理员 |
 
 ## 变更记录
 

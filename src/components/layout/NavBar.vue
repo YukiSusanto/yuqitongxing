@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
@@ -8,6 +8,13 @@ const route = useRoute()
 const authStore = useAuthStore()
 
 const showUserMenu = ref(false)
+const userMenuRef = ref<HTMLElement | null>(null)
+
+function closeUserMenu(e: MouseEvent) {
+  if (userMenuRef.value && !userMenuRef.value.contains(e.target as Node)) {
+    showUserMenu.value = false
+  }
+}
 
 const navItems = [
   { name: '首页', path: '/home' },
@@ -21,6 +28,9 @@ async function handleLogout() {
   await authStore.logout()
   router.push('/')
 }
+
+onMounted(() => { document.addEventListener('click', closeUserMenu) })
+onUnmounted(() => { document.removeEventListener('click', closeUserMenu) })
 </script>
 
 <template>
@@ -39,7 +49,7 @@ async function handleLogout() {
       </div>
 
       <!-- Right -->
-      <div class="relative">
+      <div ref="userMenuRef" class="relative">
         <button @click="showUserMenu = !showUserMenu" class="flex items-center gap-2 rounded-full transition-opacity hover:opacity-80">
           <div class="w-[28px] h-[28px] rounded-full bg-accent-500/20 flex items-center justify-center text-white text-xs font-medium ring-1 ring-accent-500/20">
             {{ userInitial }}

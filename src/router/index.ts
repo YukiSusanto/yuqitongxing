@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -66,7 +67,7 @@ const routes: RouteRecordRaw[] = [
     path: '/chat',
     name: 'Chat',
     component: () => import('@/views/ChatPage.vue'),
-    meta: { requiresAuth: true, layout: 'app', title: 'AI对话 - 与企同行' }
+    meta: { requiresAuth: false, layout: 'chat', title: 'AI对话 - 与企同行' }
   },
   {
     path: '/admin/users',
@@ -91,7 +92,7 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHashHistory(),
   routes,
-  scrollBehavior(to, from, savedPosition) {
+  scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) {
       return savedPosition
     } else if (to.hash && to.hash.startsWith('#') && to.hash.length > 1) {
@@ -111,40 +112,42 @@ const router = createRouter({
   }
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, _from, next) => {
   if (to.meta?.title) {
     document.title = to.meta.title as string
   }
 
-  // 路由鉴卫：需要登录但无 token 时跳转登录页
+  const authStore = useAuthStore()
+
+  // 需要登录的路由：验证 token 有效性
   if (to.meta?.requiresAuth) {
-    const token = localStorage.getItem('token')
-    if (!token) {
+    if (!authStore.token) {
       next({ name: 'Login', replace: true })
       return
     }
-    // 需要管理员角色
-    if (to.meta?.requiresAdmin) {
-      const userStr = localStorage.getItem('user')
-      if (userStr) {
-        try {
-          const user = JSON.parse(userStr)
-          if (user.role !== 'admin') {
-            next({ path: '/', replace: true })
-            return
-          }
-        } catch { /* ignore */ }
+
+    // 如果 store 中没有 user 信息，从服务端获取（验证 token 有效性）
+    if (!authStore.user) {
+      try {
+        await authStore.fetchUserInfo()
+      } catch {
+        // token 无效，重定向到登录
+        next({ name: 'Login', replace: true })
+        return
       }
+    }
+
+    // 需要管理员角色：以服务端返回的 role 为准
+    if (to.meta?.requiresAdmin && authStore.user?.role !== 'admin') {
+      next({ path: '/', replace: true })
+      return
     }
   }
 
   // 已登录用户访问登录页，重定向到首页
-  if (to.name === 'Login') {
-    const token = localStorage.getItem('token')
-    if (token) {
-      next({ path: '/', replace: true })
-      return
-    }
+  if (to.name === 'Login' && authStore.token) {
+    next({ path: '/', replace: true })
+    return
   }
 
   next()

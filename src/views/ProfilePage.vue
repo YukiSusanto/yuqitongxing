@@ -46,13 +46,13 @@ function saveChanges() { isEditing.value = false }
       <div class="space-y-8">
         <div>
           <label class="block text-[11px] text-slate-500 mb-2 uppercase tracking-[0.1em]">用户名</label>
-          <input :value="formData.username" :disabled="!isEditing"
+          <input v-model="formData.username" :disabled="!isEditing"
             class="w-full bg-transparent text-base text-white py-2 border-b border-white/[0.08] outline-none focus:border-accent-500 transition-colors disabled:text-slate-500 disabled:cursor-not-allowed" />
         </div>
 
         <div>
           <label class="block text-[11px] text-slate-500 mb-2 uppercase tracking-[0.1em]">邮箱</label>
-          <input type="email" :value="formData.email" :disabled="!isEditing"
+          <input v-model="formData.email" type="email" :disabled="!isEditing"
             class="w-full bg-transparent text-base text-white py-2 border-b border-white/[0.08] outline-none focus:border-accent-500 transition-colors disabled:text-slate-500 disabled:cursor-not-allowed" />
         </div>
 
