@@ -10,14 +10,6 @@ const router = useRouter()
 const authStore = useAuthStore()
 function goTo(path: string) { router.push(path); window.scrollTo({ top: 0 }) }
 
-const supportedChannels = ['dashscope', 'coze']
-
-function isSupported(agent: AgentItem) {
-  if (!agent.channel || !supportedChannels.includes(agent.channel)) return false
-  if (agent.channel === 'coze' && !agent.cozeBotId) return false
-  return true
-}
-
 function openAgent(agent: AgentItem) {
   if (!authStore.isLoggedIn) {
     router.push('/login')
@@ -26,20 +18,18 @@ function openAgent(agent: AgentItem) {
   selectedAgent.value = agent
 }
 
-function startChat(agent: AgentItem) {
+function startChat(_agent: AgentItem) {
   if (!authStore.isLoggedIn) {
     router.push('/login')
     return
   }
-  if (!isSupported(agent)) return
   selectedAgent.value = null
-  router.push(`/chat?agentId=${agent.id}`)
+  router.push('/chat')
 }
 
-function startTrial(agent: AgentItem) {
-  if (!isSupported(agent)) return
+function startTrial(_agent: AgentItem) {
   selectedAgent.value = null
-  router.push(`/chat?agentId=${agent.id}&trial=1`)
+  router.push('/chat')
 }
 
 // Scroll reveal
@@ -48,6 +38,8 @@ onMounted(() => {
   observer = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer?.unobserve(e.target) } })
   }, { threshold: 0.1, rootMargin: '0px 0px -48px 0px' })
+  // 先观察已渲染的静态元素（Hero等）
+  document.querySelectorAll('.reveal').forEach(el => observer!.observe(el))
   fetchAgents()
 })
 onUnmounted(() => observer?.disconnect())
@@ -94,11 +86,11 @@ async function fetchAgents() {
   try {
     const res = await listAgents()
     agents.value = res.data.data
-    loading.value = false
-    await nextTick()
-    document.querySelectorAll('.reveal').forEach(el => observer!.observe(el))
   } finally {
     loading.value = false
+    // 新卡片渲染后，观察新出现的 .reveal 元素
+    await nextTick()
+    document.querySelectorAll('.reveal').forEach(el => observer!.observe(el))
   }
 }
 </script>
@@ -116,13 +108,6 @@ async function fetchAgents() {
       <div class="max-w-[1280px] mx-auto px-6 lg:px-10 relative z-10 text-center w-full">
         <h1 class="text-[48px] md:text-[56px] font-bold text-white mb-6 tracking-tight reveal" style="transition-delay: 0.1s">AI<span class="text-accent-400">智能体</span>超市</h1>
         <p class="text-lg text-slate-400 max-w-2xl mx-auto mb-12 reveal" style="transition-delay: 0.2s">50+ 精选AI数字员工，覆盖财务、法务、人事、营销、销售、运营等核心岗位 · 按次付费或订阅使用</p>
-
-        <!-- 搜索 -->
-        <div class="max-w-lg mx-auto relative mb-16 reveal" style="transition-delay: 0.3s">
-          <Search class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-          <input v-model="searchQuery" type="text" placeholder="搜索智能体，如：合同、财务、招聘..."
-            class="w-full pl-11 pr-4 py-3.5 bg-white/[0.03] border border-white/[0.06] rounded-xl text-base text-white placeholder:text-slate-500 outline-none focus:border-accent-500/30 focus:bg-white/[0.04] transition-all duration-300" />
-        </div>
 
         <!-- 统计 -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto reveal" style="transition-delay: 0.4s">
@@ -145,6 +130,17 @@ async function fetchAgents() {
       </div>
     </section>
 
+    <!-- ══════ 搜索栏 ══════ -->
+    <section class="py-6">
+      <div class="max-w-[1280px] mx-auto px-6 lg:px-10">
+        <div class="max-w-lg mx-auto relative">
+          <Search class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <input v-model="searchQuery" type="text" placeholder="搜索智能体，如：合同、财务、招聘..."
+            class="w-full pl-11 pr-4 py-3.5 bg-white/[0.03] border border-white/[0.06] rounded-xl text-base text-white placeholder:text-slate-500 outline-none focus:border-accent-500/30 focus:bg-white/[0.04] transition-all duration-300" />
+        </div>
+      </div>
+    </section>
+
     <!-- ══════ 卡片网格 ══════ -->
     <section class="py-32">
       <div class="max-w-[1280px] mx-auto px-6 lg:px-10">
@@ -153,8 +149,7 @@ async function fetchAgents() {
         </div>
         <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           <div v-for="agent in filteredAgents" :key="agent.id" @click="openAgent(agent)"
-            :class="['group glass rounded-2xl p-6 hover:glass-hover transition-all duration-700 cursor-pointer reveal',
-              isSupported(agent) ? 'hover:-translate-y-1.5' : 'opacity-60']">
+            :class="['group glass rounded-2xl p-6 hover:glass-hover transition-all duration-700 hover:-translate-y-1.5 cursor-pointer reveal']">
             <div class="flex items-start justify-between mb-4">
               <div class="relative">
                 <img v-if="agent.avatarUrl" :src="agent.avatarUrl" :alt="agent.name" class="w-12 h-12 rounded-xl object-cover bg-white/[0.03]" />
@@ -163,10 +158,7 @@ async function fetchAgents() {
                 </div>
                 <div v-if="agent.hot" class="absolute -top-2 -right-2 bg-amber-500 text-ink-900 text-[10px] font-bold px-1.5 py-0.5 rounded">HOT</div>
               </div>
-              <div class="flex items-center gap-1.5">
-                <span :class="['text-[11px] font-medium px-2 py-1 rounded-full', badgeBg(agent.colorScheme)]">{{ catNameMap[agent.category] }}</span>
-                <span v-if="!isSupported(agent)" class="text-[11px] text-slate-500 bg-white/[0.04] px-2 py-1 rounded-full">暂不支持</span>
-              </div>
+              <span :class="['text-[11px] font-medium px-2 py-1 rounded-full', badgeBg(agent.colorScheme)]">{{ catNameMap[agent.category] }}</span>
             </div>
             <h3 class="text-base font-semibold text-white mb-2">{{ agent.name }}</h3>
             <p class="text-[13px] text-slate-400 leading-relaxed mb-4 line-clamp-2 min-h-[40px]">{{ agent.description }}</p>
@@ -247,12 +239,9 @@ async function fetchAgents() {
               </div>
             </div>
           </div>
-          <div v-if="isSupported(selectedAgent)" class="flex gap-4">
+          <div class="flex gap-4">
             <button @click="startChat(selectedAgent)" class="flex-1 py-3.5 bg-accent-500 hover:bg-accent-600 text-white rounded-full font-semibold text-[15px] transition-colors">立即体验</button>
             <button @click="startTrial(selectedAgent)" class="flex-1 py-3.5 border border-white/[0.1] hover:bg-white/[0.04] text-white rounded-full font-semibold text-[15px] transition-colors">免费试用</button>
-          </div>
-          <div v-else class="text-center py-4">
-            <span class="text-sm text-slate-500 bg-white/[0.04] px-4 py-2 rounded-full">该智能体暂不支持，敬请期待</span>
           </div>
         </div>
       </div>
