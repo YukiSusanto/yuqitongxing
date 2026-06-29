@@ -64,6 +64,185 @@ onMounted(() => {
 onUnmounted(() => {
   observer?.disconnect()
   orgObserver?.disconnect()
+  destroyParticleNetwork()
+})
+
+// ═══════════════════════════════════════════
+// 深空星场 - Canvas 粒子背景 (轻量双图层)
+// ═══════════════════════════════════════════
+let pnCanvas: HTMLCanvasElement | null = null
+let pnCtx: CanvasRenderingContext2D | null = null
+let pnAnimId = 0
+let pnMouse = { x: -9999, y: -9999, tx: -9999, ty: -9999 }
+
+interface Star {
+  x: number; y: number; vx: number; vy: number
+  r: number; baseAlpha: number; twinkle: number; layer: 0 | 1
+}
+
+let pnStars: Star[] = []
+
+const PN = {
+  STAR_COUNT: 160,          // 总粒子数
+  DEEP_MAX_DIST: 110,       // 深层连线距离
+  NEAR_MAX_DIST: 80,        // 浅层连线距离
+  MOUSE_R: 180,             // 鼠标影响半径
+  MOUSE_FORCE: 0.04,        // 鼠标引力强度
+  MOUSE_EASE: 0.06,         // 鼠标平滑跟随
+  BASE_SPEED: 0.15,         // 基础漂移速度
+  COLORS: ['140,180,240', '180,200,255'], // 浅层 / 深层色调
+}
+
+function initParticleNetwork() {
+  const wrapper = document.querySelector('.particle-bg-wrapper') as HTMLElement | null
+  if (!wrapper) return
+  pnCanvas = document.createElement('canvas')
+  pnCanvas.classList.add('particle-canvas')
+  wrapper.insertBefore(pnCanvas, wrapper.firstChild)
+  pnCtx = pnCanvas.getContext('2d')!
+  resizeParticleCanvas()
+  window.addEventListener('resize', resizeParticleCanvas)
+
+  const { width, height } = pnCanvas.getBoundingClientRect()
+  pnStars = Array.from({ length: PN.STAR_COUNT }, (_, i) => {
+    const layer = (i < 100 ? 0 : 1) as 0 | 1
+    return {
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * PN.BASE_SPEED,
+      vy: (Math.random() - 0.5) * PN.BASE_SPEED,
+      r: layer === 0 ? Math.random() * 1.2 + 0.5 : Math.random() * 2.0 + 1.0,
+      baseAlpha: layer === 0 ? Math.random() * 0.35 + 0.35 : Math.random() * 0.25 + 0.4,
+      twinkle: Math.random() * Math.PI * 2,
+      layer,
+    }
+  })
+
+  wrapper.addEventListener('mousemove', (e) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    pnMouse.tx = e.clientX - r.left
+    pnMouse.ty = e.clientY - r.top
+  })
+  wrapper.addEventListener('mouseleave', () => {
+    pnMouse.tx = -9999; pnMouse.ty = -9999
+  })
+
+  pnAnimId = requestAnimationFrame(drawParticleFrame)
+}
+
+function resizeParticleCanvas() {
+  if (!pnCanvas) return
+  const wrapper = pnCanvas.parentElement
+  if (!wrapper) return
+  const rect = wrapper.getBoundingClientRect()
+  pnCanvas.width = rect.width
+  pnCanvas.height = rect.height
+  pnCanvas.style.width = rect.width + 'px'
+  pnCanvas.style.height = rect.height + 'px'
+}
+
+function drawParticleFrame() {
+  if (!pnCtx || !pnCanvas) return
+  const ctx = pnCtx
+  const w = pnCanvas.width
+  const h = pnCanvas.height
+  ctx.clearRect(0, 0, w, h)
+
+  // 鼠标平滑跟随
+  pnMouse.x += (pnMouse.tx - pnMouse.x) * PN.MOUSE_EASE
+  pnMouse.y += (pnMouse.ty - pnMouse.y) * PN.MOUSE_EASE
+  const mx = pnMouse.x
+  const my = pnMouse.y
+
+  const time = performance.now() * 0.001
+
+  // ---- 更新 + 边界 ----
+  for (const s of pnStars) {
+    s.x += s.vx
+    s.y += s.vy
+    if (s.x < -20) s.x = w + 20
+    if (s.x > w + 20) s.x = -20
+    if (s.y < -20) s.y = h + 20
+    if (s.y > h + 20) s.y = -20
+
+    // 鼠标温和吸引
+    const dx = mx - s.x, dy = my - s.y
+    const dm = Math.sqrt(dx * dx + dy * dy)
+    if (dm < PN.MOUSE_R && dm > 0.5) {
+      const f = (1 - dm / PN.MOUSE_R) * PN.MOUSE_FORCE
+      s.vx += (dx / dm) * f
+      s.vy += (dy / dm) * f
+    }
+    // 速度柔和限制
+    const spd = Math.sqrt(s.vx * s.vx + s.vy * s.vy)
+    const max = PN.BASE_SPEED * 2.5
+    if (spd > max) { s.vx *= 0.94; s.vy *= 0.94 }
+  }
+
+  // ---- 连线 (同层 + 相邻) ----
+  for (let i = 0; i < pnStars.length; i++) {
+    const a = pnStars[i]
+    for (let j = i + 1; j < pnStars.length; j++) {
+      const b = pnStars[j]
+      if (a.layer !== b.layer) continue // 同层连线 → 空间层次感
+      const maxDist = a.layer === 0 ? PN.DEEP_MAX_DIST : PN.NEAR_MAX_DIST
+      const dx = a.x - b.x, dy = a.y - b.y
+      const dist = Math.sqrt(dx * dx + dy * dy)
+      if (dist < maxDist && dist > 0) {
+        const alpha = (1 - dist / maxDist) * (a.layer === 0 ? 0.28 : 0.18)
+        const color = PN.COLORS[a.layer]
+        ctx.strokeStyle = `rgba(${color},${alpha.toFixed(3)})`
+        ctx.lineWidth = a.layer === 0 ? 0.4 : 0.6
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke()
+      }
+    }
+  }
+
+  // ---- 渲染粒子 (带闪烁) ----
+  for (const s of pnStars) {
+    const flicker = 1 + Math.sin(time * 1.8 + s.twinkle) * 0.25 + Math.sin(time * 4.3 + s.twinkle * 2) * 0.15
+    const alpha = Math.min(1, s.baseAlpha * flicker)
+    const color = PN.COLORS[s.layer]
+
+    // 光晕
+    if (s.layer === 1) {
+      const grd = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 3.5)
+      grd.addColorStop(0, `rgba(${color},${(alpha * 0.55).toFixed(3)})`)
+      grd.addColorStop(0.5, `rgba(${color},${(alpha * 0.12).toFixed(3)})`)
+      grd.addColorStop(1, `rgba(${color},0)`)
+      ctx.fillStyle = grd
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 3.5, 0, Math.PI * 2); ctx.fill()
+    }
+
+    // 中心亮点
+    ctx.fillStyle = `rgba(${color},${alpha.toFixed(3)})`
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill()
+
+    // 亮星加十字光芒
+    if (s.layer === 1 && s.r > 1.8 && flicker > 1.05) {
+      ctx.strokeStyle = `rgba(${color},${(alpha * 0.3).toFixed(3)})`
+      ctx.lineWidth = 0.3
+      const l = s.r * 4
+      ctx.beginPath(); ctx.moveTo(s.x - l, s.y); ctx.lineTo(s.x + l, s.y); ctx.stroke()
+      ctx.beginPath(); ctx.moveTo(s.x, s.y - l); ctx.lineTo(s.x, s.y + l); ctx.stroke()
+    }
+  }
+
+  pnAnimId = requestAnimationFrame(drawParticleFrame)
+}
+
+function destroyParticleNetwork() {
+  cancelAnimationFrame(pnAnimId)
+  window.removeEventListener('resize', resizeParticleCanvas)
+  pnCanvas?.remove()
+  pnCanvas = null
+  pnCtx = null
+  pnStars = []
+}
+
+onMounted(() => {
+  // 延迟创建，等 DOM 渲染完
+  setTimeout(() => initParticleNetwork(), 200)
 })
 </script>
 
@@ -149,6 +328,9 @@ onUnmounted(() => {
         </div>
       </div>
     </section>
+
+    <!-- ══════ 粒子背景包裹区域 ══════ -->
+    <div class="particle-bg-wrapper relative">
 
     <!-- ══════ 三位一体 ══════ -->
     <section class="relative w-full max-w-[1280px] mx-auto px-6 lg:px-10 py-16 bg-slate-950/40 border border-slate-900 rounded-3xl overflow-hidden">
@@ -516,12 +698,27 @@ onUnmounted(() => {
       </div>
     </section>
 
+    </div><!-- /particle-bg-wrapper -->
+
   </div>
 </template>
 
 <style>
 .splash-fade-leave-active { transition: opacity 0.4s ease-out; }
 .splash-fade-leave-to { opacity: 0; }
+
+/* 粒子 Canvas 背景 */
+.particle-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.particle-bg-wrapper > section {
+  position: relative;
+  z-index: 1;
+}
 
 
 /* 三位一体金字塔 */
